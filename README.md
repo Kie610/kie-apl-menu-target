@@ -27,7 +27,7 @@ APL は `ModularAvatarMenuInstaller` を**ビルド中に**生成する。MA Men
 [kieAplMenuTarget] AvatarPoseLibrary 1 件を 'Menu/ポーズ' の下へ移しました
 ```
 
-付ける先がメニューの入れ物でない場合は警告を出して何もしない。
+付ける先がメニューの入れ物でない場合は何もしない。インスペクタが赤く警告し、その場で MA Menu Item / MA Menu Group を足すボタンが出る。
 
 ## 仕組み
 
