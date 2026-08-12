@@ -1,0 +1,17 @@
+{
+    "name": "com.kie.kie-apl-menu-target.Runtime",
+    "rootNamespace": "Kie.AplMenuTarget",
+    "references": [
+        "VRC.SDK3A",
+        "VRC.SDKBase"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

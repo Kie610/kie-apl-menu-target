@@ -1,0 +1,20 @@
+{
+  "name": "com.kie.kie-apl-menu-target",
+  "displayName": "kieAplMenuTarget",
+  "version": "0.1.0-alpha",
+  "description": "AvatarPoseLibrary のメニューを好きな場所へ設置できるようにする NDMF プラグイン。",
+  "unity": "2022.3",
+  "license": "MIT",
+  "author": {
+    "name": "Kie",
+    "email": "64377537+Kie610@users.noreply.github.com",
+    "url": "https://github.com/Kie610"
+  },
+  "url": "https://github.com/Kie610/kie-apl-menu-target",
+  "changelogUrl": "https://github.com/Kie610/kie-apl-menu-target/blob/main/CHANGELOG.md",
+  "vpmDependencies": {
+    "com.vrchat.avatars": "^3.7.0",
+    "nadena.dev.ndmf": "^1.14.0",
+    "nadena.dev.modular-avatar": "^1.10.0"
+  }
+}

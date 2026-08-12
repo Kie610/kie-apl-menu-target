@@ -1,0 +1,51 @@
+# kieAplMenuTarget
+
+AvatarPoseLibrary（HhotateA）のメニューを、**好きな場所へ設置できるようにする** NDMF プラグイン。
+
+APL 本体には一切手を入れない。
+
+## 何のために
+
+APL のメニューは既定でアバターメニューの最上位に出る。位置を変える手段は APL にもあるが、**`Avatar Pose Library` コンポーネントそのものをメニュー階層の中へ動かす**必要があり、MA Menu Install Target は効かない。
+
+たくさんのアバターを 1 プロジェクトで構造化して管理していると、コンポーネントは自分の階層に置いたまま、メニューだけメニューツリーへ入れたい。これはその 2 つを切り離す。
+
+### MA Menu Install Target が効かない理由
+
+APL は `ModularAvatarMenuInstaller` を**ビルド中に**生成する。MA Menu Install Target は既存の Installer を参照する仕組みなので、編集時に参照先が存在しない。さらに APL は生成ツリー内の Installer を無条件でアバタールートへ移動するため、階層で位置を指定しても捨てられる。
+
+## 使い方
+
+1. メニューを置きたい場所に **MA Menu Item**（`SubMenu` / メニューソース `子オブジェクト`）か **MA Menu Group** を用意する
+2. そこへ `Add Component > Kie > kieAplMenuTarget` を付ける
+
+以上。`Avatar Pose Library` コンポーネントはどこに置いたままでもよい。
+
+ビルド時に Console へこう出れば効いている:
+
+```
+[kieAplMenuTarget] AvatarPoseLibrary 1 件を 'Menu/ポーズ' の下へ移しました
+```
+
+付ける先がメニューの入れ物でない場合は警告を出して何もしない。
+
+## 仕組み
+
+APL には元から位置指定の経路がある — `Avatar Pose Library` コンポーネントの**親**が MA Menu Group か `子オブジェクト` ソースの SubMenu Menu Item なら、生成メニューをその親の中へ置く。
+
+このプラグインは NDMF の `Generating` フェーズで APL より**前**に走り、その条件を満たすようコンポーネントを付け替えるだけ。生成物の形に依存しないので、APL がメニューの作り方を変えても壊れにくい。
+
+## 制限
+
+- アバターに `kieAplMenuTarget` は 1 つだけ。複数の `Avatar Pose Library` があっても全部同じ場所へ入る。
+- APL 側の「Target」（`VRCExpressionsMenu` アセット参照）とは併用しないこと。APL のソースに「削除予定」と書かれている機能なので、こちらもそれには乗っていない。
+
+## 必要なもの
+
+- Unity 2022.3
+- VRChat Avatars SDK 3.7 以降 / NDMF 1.14 以降 / Modular Avatar 1.10 以降
+- AvatarPoseLibrary（HhotateA）— 無い場合は何もしない
+
+## ライセンス
+
+MIT
