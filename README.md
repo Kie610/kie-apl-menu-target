@@ -17,9 +17,24 @@ APL は `ModularAvatarMenuInstaller` を**ビルド中に**生成する。MA Men
 ## 使い方
 
 1. メニューを置きたい場所に **MA Menu Item**（`SubMenu` / メニューソース `子オブジェクト`）か **MA Menu Group** を用意する
-2. そこへ `Add Component > Kie > kieAplMenuTarget` を付ける
+2. **その同じ GameObject へ** `Add Component > Kie > kieAplMenuTarget` を付ける
 
 以上。`Avatar Pose Library` コンポーネントはどこに置いたままでもよい。
+
+`kieAplMenuTarget` は入れ物と**同じ GameObject** に置くこと。子オブジェクトへ置くと効かない。判定はコンポーネント自身が乗っているオブジェクトしか見ない。
+
+### Menu Item と Menu Group の使い分け
+
+APL のメニュー階層は `Avatar Pose Library` の**メニュー名**欄（スラッシュ区切り）で決まる。つまり APL は自分の名前のフォルダを自分で作る。
+
+| 付けるもの | 結果 |
+|---|---|
+| MA Menu Item (`SubMenu`) | **段が 1 つ増える。** APL 側にも同名の階層があると `AvatarPoseLibrary > AvatarPoseLibrary > …` と二重になる |
+| MA Menu Group | 段を増やさず親メニューへ流し込む。**通常はこちら** |
+
+既定では **MA Menu Group** を選ぶこと。Menu Item が要るのは、APL のメニュー名が階層を持たず、フォルダを 1 段作りたい場合だけ。
+
+両方を同じ GameObject に付けないこと。MA 側で競合する。
 
 ビルド時に Console へこう出れば効いている:
 

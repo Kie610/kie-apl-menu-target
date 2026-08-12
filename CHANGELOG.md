@@ -2,6 +2,21 @@
 
 このファイルの書式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に従う。
 
+## [0.2.1-alpha]
+
+### Changed
+
+- **既定の入れ物を MA Menu Group にした。** APL はメニュー名欄（スラッシュ区切り）で
+  自分の階層を作るため、Menu Item でさらに 1 段足すと二重になる
+  （実測: `Facial&Posing > AvatarPoseLibrary > AvatarPoseLibrary > 7カテゴリ`）。
+  インスペクタのボタン順を入れ替え、理由を添えた。
+- MA Menu Group と MA Menu Item が両方付いている場合に警告するようにした。
+
+### Docs
+
+- `kieAplMenuTarget` は入れ物と**同じ GameObject** に置くことを README に明記。
+  子オブジェクトへ置いても効かない（判定はコンポーネント自身のオブジェクトしか見ない）。
+
 ## [0.2.0-alpha]
 
 ### Added

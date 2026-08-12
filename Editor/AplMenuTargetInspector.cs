@@ -20,6 +20,16 @@ namespace Kie.AplMenuTarget.Editor
 
             if (IsMenuContainer(go))
             {
+                if (go.GetComponent<ModularAvatarMenuGroup>() != null
+                    && go.GetComponent<ModularAvatarMenuItem>() != null)
+                {
+                    EditorGUILayout.HelpBox(
+                        "MA Menu Group と MA Menu Item が両方付いています。\n" +
+                        "Modular Avatar 側で競合するので、どちらか片方にしてください。",
+                        MessageType.Warning);
+                    return;
+                }
+
                 EditorGUILayout.HelpBox(
                     "AvatarPoseLibrary のメニューをここへ設置します。",
                     MessageType.Info);
@@ -33,7 +43,15 @@ namespace Kie.AplMenuTarget.Editor
                 MessageType.Error);
 
             EditorGUILayout.Space();
-            if (GUILayout.Button("MA Menu Item を追加して SubMenu(Children) にする"))
+
+            // APL はメニュー名欄(スラッシュ区切り)で自分の階層を作るので、ここで段を
+            // 足すと二重になる。既定は段を増やさない Menu Group。
+            if (GUILayout.Button("MA Menu Group を追加する（推奨・段を増やさない）"))
+            {
+                Undo.AddComponent<ModularAvatarMenuGroup>(go);
+            }
+
+            if (GUILayout.Button("MA Menu Item を追加して SubMenu(子オブジェクト) にする"))
             {
                 var item = Undo.AddComponent<ModularAvatarMenuItem>(go);
                 item.Control = new VRCExpressionsMenu.Control
@@ -45,10 +63,11 @@ namespace Kie.AplMenuTarget.Editor
                 EditorUtility.SetDirty(item);
             }
 
-            if (GUILayout.Button("MA Menu Group を追加する"))
-            {
-                Undo.AddComponent<ModularAvatarMenuGroup>(go);
-            }
+            EditorGUILayout.HelpBox(
+                "APL はメニュー名欄（スラッシュ区切り）で自分の階層を作ります。\n" +
+                "Menu Item はさらに 1 段増やすので、APL 側にも同名の階層があると\n" +
+                "二重になります。通常は Menu Group を選んでください。",
+                MessageType.None);
         }
 
         /// AplMenuTargetPlugin.IsMenuContainer と同じ条件。
