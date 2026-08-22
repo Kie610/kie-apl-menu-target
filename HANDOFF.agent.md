@@ -23,12 +23,18 @@ verified:
   scope=ApplyTo の分岐 7 件 (正常系 1 / バグ再現 3 / 回帰 3);
   counts=**修正前: 合格 4 / 不合格 3 (バグ 3 件が想定どおり落ちる) → 修正後: 合格 7 / 不合格 0**
   (ラン全体は VRC SDK 同梱テスト 7 件込みで 14/0)
+- C: 2026-08-23 — evidence: status=PASS; kind=runtime; command=Unity.exe -batchmode
+  -runTests -testPlatform EditMode (DevProjectMini); environment=Windows 11 /
+  Unity 2022.3.22f1 / **APL 実物 1.2.42**;
+  scope=NDMF のビルドを通した結合 2 件 (正常系 = 生成メニューが設置先 SubMenu 配下へ出る /
+  対照 = kieAplMenuTarget 無しでは出ず APL 既定のルート直下へ出る);
+  counts=**ラン全体 16/0** (結合 2 + 単体 7 + VRC SDK 同梱 7)。
+  ログで `[kieAplMenuTarget] ... 'Menu' の下へ移しました` → `AvatarPose: Data Converting...`
+  の順序を確認 (BeforePlugin が実物相手に効いている)
 - C: 2026-08-19 — evidence: status=PASS; kind=runtime; scope=本番プロジェクトでの設置確認; counts=1 (設置先 = MA Menu Group)
 
 not-run:
-- U: 0.2.2-alpha の APL 実物での通し確認 (エッジケース修正はダミー型でのみ検証。
-  実物の結合は 0.2.1 時点の本番確認から挙動不変のはずだが、リリース前に DevProject か
-  実機で 1 回通すのが望ましい)
+- C: none (0.2.2-alpha の実物確認は 2026-08-23 に完了)
 
 ## Decisions
 
@@ -43,12 +49,16 @@ not-run:
 
 ## Next
 
-- 0.2.2-alpha のリリース判断 (上記 not-run の実物確認後)。手順は AGENTS.md の Release
+- 0.2.2-alpha のリリース判断。**alpha は当面残す**(2026-08-23 ユーザー判断)。
+  手順は AGENTS.md の Release
 - APL 側の更新があったときは AGENTS.md「APL 更新時の追従点検」を通す
 
 ## Paths
 
 - C: `Editor/AplMenuTargetPlugin.cs` — 設置先の差し替え (テスト用入口 ApplyTo)
 - C: `Runtime/AplMenuTarget.cs` — 利用者が置くコンポーネント
-- C: `../../DevProjectMini/Assets/Tests/` — EditMode テスト (別リポジトリ)
-- C: `../../DevProject` — 実物 (APL) が要る検証用 (別セッション占有中は触らない)
+- C: `../../DevProjectMini/Assets/Tests/Editor/` — 単体テスト (ダミー型・別リポジトリ)
+- C: `../../DevProjectMini/Assets/Tests/Integration/Editor/` — APL 実物を通す結合テスト
+  (別リポジトリ。APL は DevProject/Packages の実体を file: 共有)
+- C: `../../DevProject` — 実アバター・実機が要る検証用。**headless では回さない**
+  (`jp.lilxyzw.editortoolbox` がログを暴走させる。詳細は DevProjectMini/AGENTS.md)
