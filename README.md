@@ -44,6 +44,8 @@ APL のメニュー階層は `Avatar Pose Library` の**メニュー名**欄（�
 
 付ける先がメニューの入れ物でない場合は何もしない。インスペクタが赤く警告し、その場で MA Menu Item / MA Menu Group を足すボタンが出る。
 
+設定が正しくないときは Console に `[kieAplMenuTarget]` から始まる警告が出る。ビルドは止まらないので、メニューが出ないときは Console を先に見ること。
+
 ## 仕組み
 
 APL には元から位置指定の経路がある — `Avatar Pose Library` コンポーネントの**親**が MA Menu Group か `子オブジェクト` ソースの SubMenu Menu Item なら、生成メニューをその親の中へ置く。
@@ -52,7 +54,10 @@ APL には元から位置指定の経路がある — `Avatar Pose Library` コ�
 
 ## 制限
 
-- アバターに `kieAplMenuTarget` は 1 つだけ。複数の `Avatar Pose Library` があっても全部同じ場所へ入る。
+- アバターに `kieAplMenuTarget` は 1 つだけ。複数の `Avatar Pose Library` があっても全部同じ場所へ入る。2 つ以上付いている場合は警告を出し、階層順で最初の 1 つを設置先として使う。
+- 次の 2 つは動かしようがないので、そのライブラリだけスキップして警告を出す（他のライブラリは動かす）。
+  - `Avatar Pose Library` がアバターのルートに付いている
+  - 設置先が、その `Avatar Pose Library` の子孫にある（親子が循環する）
 - APL 側の「Target」（`VRCExpressionsMenu` アセット参照）とは併用しないこと。APL のソースに「削除予定」と書かれている機能なので、こちらもそれには乗っていない。
 
 ## 必要なもの
