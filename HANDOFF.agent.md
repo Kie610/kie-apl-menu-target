@@ -1,35 +1,54 @@
 # Agent handoff v1
 
-updated: 2026-08-19
+updated: 2026-08-23
 repo: D:/GitHub_WorkSpace/VRC/Packages/com.kie.kie-apl-menu-target (origin = github.com/Kie610/kie-apl-menu-target)
 work_branch: main
-upstream: origin/main (同期済み)
-base: main@c780163
+upstream: origin/main (0.2.2-alpha はローカルのみ・未 push)
+base: main@b8406bb
 goal: AvatarPoseLibrary のメニューを、コンポーネントを動かさずに好きな場所へ設置する
 
 ## State
 
 complete:
+- C: 0.2.2-alpha (ローカル)。エッジケース対応の回 — ルート付き APL / 設置先が APL の
+  子孫 / 設置先複数、の 3 件を「壊れず・黙らず」へ。APL プラグイン型の消失検知を追加。
+  EditMode テスト 7 件を DevProjectMini へ新設
 - C: 0.2.1-alpha 公開済み。既定の設置先を MA Menu Group にし、同一オブジェクト必須を明記した回
 - C: 設置先が不正なことをインスペクタで知らせる (0.2.0-alpha)
 
 verified:
+- C: 2026-08-23 — evidence: status=PASS; kind=runtime; command=Unity.exe -batchmode
+  -runTests -testPlatform EditMode (DevProjectMini); environment=Windows 11 /
+  Unity 2022.3.22f1 / APL 実物なし (同一 FullName のダミー型);
+  scope=ApplyTo の分岐 7 件 (正常系 1 / バグ再現 3 / 回帰 3);
+  counts=**修正前: 合格 4 / 不合格 3 (バグ 3 件が想定どおり落ちる) → 修正後: 合格 7 / 不合格 0**
+  (ラン全体は VRC SDK 同梱テスト 7 件込みで 14/0)
 - C: 2026-08-19 — evidence: status=PASS; kind=runtime; scope=本番プロジェクトでの設置確認; counts=1 (設置先 = MA Menu Group)
 
 not-run:
-- C: none
+- U: 0.2.2-alpha の APL 実物での通し確認 (エッジケース修正はダミー型でのみ検証。
+  実物の結合は 0.2.1 時点の本番確認から挙動不変のはずだが、リリース前に DevProject か
+  実機で 1 回通すのが望ましい)
 
 ## Decisions
 
 - C: APL 本体へ手を入れない。MA Menu Install Target が効かない経路を埋めるだけにする
 - C: 設置先の既定は MA Menu Group。コンポーネントは設置先と同一オブジェクトへ置く
+- C: 2026-08-23 — 設置先が複数のときは階層順で最初の 1 つ + 警告 (エラーで止めない。
+  ビルドを落とすほどの誤りではなく、どれが効いたかが分かれば直せる)
+- C: 2026-08-23 — 動かせないライブラリ (ルート付き / 循環) はスキップ + 警告で、
+  残りは動かす (全滅させない)
+- C: 2026-08-23 — APL 更新時の追従点検 4 点を `AGENTS.md` に明文化。プラグイン型の
+  消失は実装が警告する
 
 ## Next
 
-- 追加の作業予定なし。APL 側の更新があったときに追従を確認する
+- 0.2.2-alpha のリリース判断 (上記 not-run の実物確認後)。手順は AGENTS.md の Release
+- APL 側の更新があったときは AGENTS.md「APL 更新時の追従点検」を通す
 
 ## Paths
 
-- C: `Editor/AplMenuTargetPlugin.cs` — 設置先の差し替え
+- C: `Editor/AplMenuTargetPlugin.cs` — 設置先の差し替え (テスト用入口 ApplyTo)
 - C: `Runtime/AplMenuTarget.cs` — 利用者が置くコンポーネント
-- C: `../../DevProject` — Unity 検証プロジェクト
+- C: `../../DevProjectMini/Assets/Tests/` — EditMode テスト (別リポジトリ)
+- C: `../../DevProject` — 実物 (APL) が要る検証用 (別セッション占有中は触らない)

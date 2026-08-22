@@ -31,6 +31,26 @@ kieAplMenuTarget（`com.kie.kie-apl-menu-target`）のリポジトリ。**この
 - **APL 本体へ手を入れない。** コンポーネントを動かさずにメニューだけ移すことが機能の中身である
 - 設置先が不正なときは黙って落とさず、インスペクタで理由を出す（0.2.0-alpha で追加）
 
+## APL 更新時の追従点検（0.2.2-alpha で明文化）
+
+本パッケージは APL の内部へ 4 点だけ依存している。**APL を更新したら、次を
+APL のソースと突き合わせてから使う**（すべて `Editor/AplMenuTargetPlugin.cs` 冒頭の定数と判定）。
+
+| こちら側 | APL 側の突き合わせ先 | ずれたときの症状 |
+| --- | --- | --- |
+| `AplPlugin` 定数（プラグイン型 FullName） | `DataConvertPlugin` の型名（QualifiedName 未上書きのため FullName がそのまま ID） | `BeforePlugin` が空振りし実行順が保証されなくなる。**実装が警告を出す**（ライブラリを見つけたのにプラグイン型が解決できない場合） |
+| `AplComponent` 定数（コンポーネント型 FullName） | `AvatarPoseLibrary` の型名 | ライブラリが 1 件も見つからなくなる。「見つかりません」警告で気づく |
+| `IsMenuContainer` の判定条件 | `DataConvertPlugin.IsItemRoot` | こちらは入れ物と認めたが APL が認めない＝移動したのに既定位置へ出る |
+| 「親の中へ展開する」挙動そのもの | `DataConvertPlugin.BuildRuntimeMenu`（Installer をルートへ移す処理を含む） | 機能全体が無効化される |
+
+点検後は動作確認（実機 or DevProject）を 1 回通し、`HANDOFF.agent.md` の verified を更新する。
+
+## Tests
+
+EditMode の単体テストは `../../DevProjectMini/Assets/Tests/Editor/`（別リポジトリ）にある。
+APL 実物は使わず、同じ FullName のダミー型で `ApplyTo` の分岐を検証する。
+実物との結合確認は実機（または DevProject）で行う。
+
 ## Change scope
 
 - 1 つの変更で触るのは 1 つの関心事に限る

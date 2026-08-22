@@ -42,11 +42,23 @@ namespace Kie.AplMenuTarget
                 .Run("Relocate AvatarPoseLibrary menu", Apply);
         }
 
-        private static void Apply(BuildContext ctx)
+        private static void Apply(BuildContext ctx) => ApplyTo(ctx.AvatarRootObject);
+
+        /// 本体。BuildContext を切り離してあるのは EditMode テストから呼ぶため
+        /// (InternalsVisibleTo: kieAplMenuTargetTests)。
+        internal static void ApplyTo(GameObject root)
         {
-            var root = ctx.AvatarRootObject;
-            var target = root.GetComponentInChildren<AplMenuTarget>(true);
-            if (target == null) return;
+            var targets = root.GetComponentsInChildren<AplMenuTarget>(true);
+            if (targets.Length == 0) return;
+            if (targets.Length > 1)
+            {
+                // 黙って 2 個目以降を無視しない。どれが効いたかを必ず言う
+                Debug.LogWarning(
+                    $"[kieAplMenuTarget] kieAplMenuTarget が複数あります ({targets.Length} 個)。" +
+                    $"階層順で最初の '{PathOf(targets[0].transform, root.transform)}' を使い、残りは無視します: " +
+                    string.Join(", ", targets.Skip(1).Select(t => $"'{PathOf(t.transform, root.transform)}'")));
+            }
+            var target = targets[0];
 
             if (!IsMenuContainer(target.gameObject))
             {
@@ -64,10 +76,56 @@ namespace Kie.AplMenuTarget
                 return;
             }
 
-            foreach (var lib in libs) lib.SetParent(target.transform, false);
+            // APL のプラグイン型が見つからない場合、BeforePlugin の順序保証が空振りしている
+            // (APL がプラグインをリネームした等)。移動自体は害が無いので行うが、
+            // 効かない可能性を黙らせない
+            if (!IsAplPluginTypePresent())
+                Debug.LogWarning(
+                    "[kieAplMenuTarget] APL のプラグイン型が見つかりません。APL の版が想定と" +
+                    "違う可能性があり、実行順の保証が効いていません。メニューが指定先に出ない" +
+                    "場合は kieAplMenuTarget の更新を確認してください。");
 
-            Debug.Log($"[kieAplMenuTarget] AvatarPoseLibrary {libs.Count} 件を " +
-                      $"'{PathOf(target.transform, root.transform)}' の下へ移しました");
+            int moved = 0;
+            foreach (var lib in libs)
+            {
+                if (lib == root.transform)
+                {
+                    // アバタールートは自分の子孫の下へ入れられない (循環)
+                    Debug.LogWarning(
+                        "[kieAplMenuTarget] AvatarPoseLibrary がアバターのルートに付いています。" +
+                        "ルートは動かせないため、このライブラリは APL の既定位置で展開されます。" +
+                        "位置を指定したい場合はライブラリを子オブジェクトへ移してください。");
+                    continue;
+                }
+                if (target.transform.IsChildOf(lib))
+                {
+                    // 設置先がライブラリの子孫 = 親子を入れ替えると循環する
+                    Debug.LogWarning(
+                        $"[kieAplMenuTarget] 設置先 '{PathOf(target.transform, root.transform)}' が " +
+                        $"AvatarPoseLibrary '{PathOf(lib, root.transform)}' の子孫にあります。" +
+                        "循環になるため動かしません。設置先をライブラリの外へ置いてください。");
+                    continue;
+                }
+                lib.SetParent(target.transform, false);
+                moved++;
+            }
+
+            if (moved > 0)
+                Debug.Log($"[kieAplMenuTarget] AvatarPoseLibrary {moved} 件を " +
+                          $"'{PathOf(target.transform, root.transform)}' の下へ移しました");
+        }
+
+        /// BeforePlugin の相手 (APL のプラグイン型) が実際に存在するか。
+        /// NDMF は相手が居ない BeforePlugin を黙って無視するため、こちらで検知する
+        private static bool IsAplPluginTypePresent()
+        {
+            return System.AppDomain.CurrentDomain.GetAssemblies()
+                .SelectMany(a =>
+                {
+                    try { return a.GetTypes(); }
+                    catch { return System.Type.EmptyTypes; }
+                })
+                .Any(t => t.FullName == AplPlugin);
         }
 
         /// APL が親を見て判定する条件と同じもの (DataConvertPlugin.IsItemRoot)。
