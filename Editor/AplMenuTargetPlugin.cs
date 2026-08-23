@@ -88,22 +88,10 @@ namespace Kie.AplMenuTarget
             int moved = 0;
             foreach (var lib in libs)
             {
-                if (lib == root.transform)
+                var skip = SkipReason(lib, target.transform, root.transform);
+                if (skip != null)
                 {
-                    // アバタールートは自分の子孫の下へ入れられない (循環)
-                    Debug.LogWarning(
-                        "[kieAplMenuTarget] AvatarPoseLibrary がアバターのルートに付いています。" +
-                        "ルートは動かせないため、このライブラリは APL の既定位置で展開されます。" +
-                        "位置を指定したい場合はライブラリを子オブジェクトへ移してください。");
-                    continue;
-                }
-                if (target.transform.IsChildOf(lib))
-                {
-                    // 設置先がライブラリの子孫 = 親子を入れ替えると循環する
-                    Debug.LogWarning(
-                        $"[kieAplMenuTarget] 設置先 '{PathOf(target.transform, root.transform)}' が " +
-                        $"AvatarPoseLibrary '{PathOf(lib, root.transform)}' の子孫にあります。" +
-                        "循環になるため動かしません。設置先をライブラリの外へ置いてください。");
+                    Debug.LogWarning($"[kieAplMenuTarget] {skip}");
                     continue;
                 }
                 lib.SetParent(target.transform, false);
@@ -113,6 +101,25 @@ namespace Kie.AplMenuTarget
             if (moved > 0)
                 Debug.Log($"[kieAplMenuTarget] AvatarPoseLibrary {moved} 件を " +
                           $"'{PathOf(target.transform, root.transform)}' の下へ移しました");
+        }
+
+        /// このライブラリを設置先へ移せない理由。移せるなら null。
+        /// ビルド時の警告とインスペクタのプレビューで同じ規則を使うためにここへ置く。
+        internal static string SkipReason(Transform lib, Transform target, Transform root)
+        {
+            // アバタールートは自分の子孫の下へ入れられない (循環)
+            if (lib == root)
+                return "AvatarPoseLibrary がアバターのルートに付いています。" +
+                       "ルートは動かせないため、このライブラリは APL の既定位置で展開されます。" +
+                       "位置を指定したい場合はライブラリを子オブジェクトへ移してください。";
+
+            // 設置先がライブラリの子孫 = 親子を入れ替えると循環する
+            if (target.IsChildOf(lib))
+                return $"設置先 '{PathOf(target, root)}' が AvatarPoseLibrary '{PathOf(lib, root)}' の" +
+                       "子孫にあります。循環になるため動かしません。設置先をライブラリの外へ" +
+                       "置いてください。";
+
+            return null;
         }
 
         /// BeforePlugin の相手 (APL のプラグイン型) が実際に存在するか。
@@ -129,7 +136,7 @@ namespace Kie.AplMenuTarget
         }
 
         /// APL が親を見て判定する条件と同じもの (DataConvertPlugin.IsItemRoot)。
-        private static bool IsMenuContainer(GameObject go)
+        internal static bool IsMenuContainer(GameObject go)
         {
             if (go.GetComponent<ModularAvatarMenuGroup>() != null) return true;
 
@@ -140,7 +147,7 @@ namespace Kie.AplMenuTarget
                    && item.MenuSource == SubmenuSource.Children;
         }
 
-        private static List<Transform> FindLibraries(GameObject root)
+        internal static List<Transform> FindLibraries(GameObject root)
         {
             return root.GetComponentsInChildren<MonoBehaviour>(true)
                 .Where(m => m != null && m.GetType().FullName == AplComponent)
@@ -149,7 +156,7 @@ namespace Kie.AplMenuTarget
                 .ToList();
         }
 
-        private static string PathOf(Transform t, Transform root)
+        internal static string PathOf(Transform t, Transform root)
         {
             var parts = new List<string>();
             while (t != null && t != root) { parts.Insert(0, t.name); t = t.parent; }
