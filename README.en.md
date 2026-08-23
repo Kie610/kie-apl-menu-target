@@ -25,6 +25,14 @@ That's it. The `Avatar Pose Library` component can stay wherever it already is.
 
 `kieAplMenuTarget` must be placed on the **same GameObject** as the container. Placing it on a child object won't work — the detection only looks at the object the component itself sits on.
 
+### Sending multiple libraries to different places
+
+If you have two or more `Avatar Pose Library` components and want each in its own place, add as many targets as you need and fill each target's **Target Libraries** list with the GameObjects holding the libraries you want there. A target with anything in that list becomes selective: only the libraries you listed are moved to it.
+
+**A target with an empty list acts as the catch-all**, taking every library that no other target claimed. That lets you pin down a few libraries and leave the rest together. Only one catch-all is honored — with more than one, the first in hierarchy order wins and a warning is issued. You can add as many selective targets as you like.
+
+Leave the list empty and you get the original behaviour: one target receiving every library.
+
 ### Menu Item vs. Menu Group
 
 APL's menu hierarchy is determined by the **Menu Name** field (slash-separated) on `Avatar Pose Library`. In other words, APL builds its own folder from its own name.
@@ -56,7 +64,8 @@ This plugin runs in NDMF's `Generating` phase, **before** APL, and simply re-par
 
 ## Limitations
 
-- Only one `kieAplMenuTarget` per avatar. Even with multiple `Avatar Pose Library` instances, they all get placed at the same target. If more than one `kieAplMenuTarget` is attached, a warning is issued and the first one found in hierarchy order is used as the target.
+- Only one catch-all target (one with an empty Target Libraries list) per avatar. With more than one, a warning is issued and the first in hierarchy order is used. Selective targets — those with libraries listed — are unlimited.
+- A library claimed by no target, with no catch-all present, is left alone and appears at APL's default position. This is reported in the Console.
 - The following two cases can't be resolved, so that particular library is skipped with a warning (other libraries are still processed):
   - the `Avatar Pose Library` is on the avatar root
   - the target is a descendant of that `Avatar Pose Library` (a parent-child cycle)
