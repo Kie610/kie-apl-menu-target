@@ -1,7 +1,7 @@
 {
   "name": "com.kie.kie-apl-menu-target",
   "displayName": "kieAplMenuTarget",
-  "version": "1.0.0-beta",
+  "version": "1.0.0",
   "description": "AvatarPoseLibrary のメニューを好きな場所へ設置できるようにする NDMF プラグイン。",
   "unity": "2022.3",
   "license": "MIT",
