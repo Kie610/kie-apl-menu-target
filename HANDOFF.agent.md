@@ -3,7 +3,7 @@
 updated: 2026-08-23
 repo: D:/GitHub_WorkSpace/VRC/Packages/com.kie.kie-apl-menu-target (origin = github.com/Kie610/kie-apl-menu-target)
 work_branch: main
-upstream: origin/main (0.2.2-alpha はローカルのみ・未 push)
+upstream: origin/main (同期済み・**1.0.0 をリリース済み**・VPM listing へ配信済み)
 base: main@b8406bb
 goal: AvatarPoseLibrary のメニューを、コンポーネントを動かさずに好きな場所へ設置する
 
@@ -75,8 +75,11 @@ not-run:
 
 ## Next
 
-- 0.2.2-alpha のリリース判断。**alpha は当面残す**(2026-08-23 ユーザー判断)。
-  手順は AGENTS.md の Release
+- **1.0.0 を 2026-08-23 にリリース済み** (main@77790f0)。Actions の `Build Release` と
+  vpm-listing の `Build Repo Listing` まで実行し、
+  https://kie610.github.io/vpm-listing/index.json に 1.0.0 が載っていることを確認。
+  正式版 (prerelease ではない) なので、既定の設定の利用者にも見える。
+  1.0.0-beta の内容から差分は無い (版番号と CHANGELOG のみ)
 - APL 側の更新があったときは AGENTS.md「APL 更新時の追従点検」を通す
 
 ## Paths
