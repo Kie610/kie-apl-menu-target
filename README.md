@@ -38,7 +38,7 @@ APL のメニュー階層は `Avatar Pose Library` の**メニュー名**欄（�
 
 両方を同じ GameObject に付けないこと。MA 側で競合する。
 
-ビルド時に Console へこう出れば効いている:
+ビルドすると Console にこの行が出る。移したライブラリの件数と、移した先のパスが入る。この行が無ければメニューは移っていない:
 
 ```
 [kieAplMenuTarget] AvatarPoseLibrary 1 件を 'Menu/ポーズ' の下へ移しました

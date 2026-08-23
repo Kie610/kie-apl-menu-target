@@ -38,7 +38,7 @@ By default, choose **MA Menu Group**. You only need Menu Item when APL's menu na
 
 Do not attach both to the same GameObject — MA will conflict between them.
 
-When it's working, the Console prints something like this during the build:
+During the build, the Console prints this line, giving the number of libraries moved and the path they were moved to. If the line is absent, the menu was not moved:
 
 ```
 [kieAplMenuTarget] AvatarPoseLibrary 1 件を 'Menu/ポーズ' の下へ移しました
