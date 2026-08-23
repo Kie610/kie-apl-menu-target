@@ -1,3 +1,5 @@
+[English](README.en.md)
+
 # kieAplMenuTarget
 
 AvatarPoseLibrary（HhotateA）のメニューを、**好きな場所へ設置できるようにする** NDMF プラグイン。
