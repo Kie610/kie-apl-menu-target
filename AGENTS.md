@@ -55,6 +55,9 @@ APL 実物は使わず、同じ FullName のダミー型で `ApplyTo` の分岐�
 
 - 1 つの変更で触るのは 1 つの関心事に限る
 - `CHANGELOG.md` は版ごとに書く
+- **`Editor/` か `Runtime/` を触ったら、コミット前に `../../DevProjectMini` で
+  EditMode テストを回す**（CI は無い。Unity のライセンスが要るため手動運用）。
+  コマンドは `DevProjectMini/AGENTS.md` の Commands にある
 
 ## Safety and truth
 
