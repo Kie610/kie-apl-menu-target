@@ -46,6 +46,15 @@ namespace Kie.AplMenuTarget.Editor
                 return;
             }
 
+            // 対象ライブラリの指定 (空 = 受け皿 = 従来挙動)
+            serializedObject.Update();
+            EditorGUI.BeginChangeCheck();
+            EditorGUILayout.PropertyField(
+                serializedObject.FindProperty(nameof(AplMenuTarget.targetLibraries)), true);
+            bool changed = EditorGUI.EndChangeCheck();
+            serializedObject.ApplyModifiedProperties();
+            if (changed) _nextRefresh = 0;   // 指定を変えた瞬間にプレビューを追随させる
+
             if (EditorApplication.timeSinceStartup >= _nextRefresh)
             {
                 _nextRefresh = EditorApplication.timeSinceStartup + RefreshInterval;
@@ -55,7 +64,7 @@ namespace Kie.AplMenuTarget.Editor
             EditorGUILayout.HelpBox(_preview ?? "", _previewType);
         }
 
-        /// ビルドしたら何がここへ出るかを、プラグインと同じ規則で先に見せる。
+        /// ビルドしたら何がここへ出るかを、プラグインと同じ規則 (BuildPlan) で先に見せる。
         private static string BuildPreview(AplMenuTarget self, out MessageType type)
         {
             type = MessageType.Info;
@@ -69,51 +78,69 @@ namespace Kie.AplMenuTarget.Editor
             }
 
             var root = avatar.gameObject;
-            var targets = root.GetComponentsInChildren<AplMenuTarget>(true);
-            if (targets.Length > 1 && targets[0] != self)
-            {
-                // 複数ある場合に効くのは階層順で最初の 1 つだけ (ビルド時の挙動と同じ)
-                type = MessageType.Warning;
-                return $"このアバターには kieAplMenuTarget が {targets.Length} 個あります。\n" +
-                       $"効くのは階層順で最初の '{AplMenuTargetPlugin.PathOf(targets[0].transform, root.transform)}' " +
-                       "だけで、これは無視されます。";
-            }
+            var plan = AplMenuTargetPlugin.BuildPlan(root);
 
-            var libs = AplMenuTargetPlugin.FindLibraries(root);
-            if (libs.Count == 0)
+            if (plan.Libraries.Count == 0)
             {
                 type = MessageType.Warning;
                 return "このアバターに AvatarPoseLibrary がありません。\n" +
                        "APL のコンポーネントを置くと、そのメニューがここへ出ます。";
             }
 
+            bool selection = AplMenuTargetPlugin.HasSelection(self);
+
+            // 受け皿が複数で、これは効かない側 (ビルド時の警告と同じ規則)
+            if (!selection && plan.Fallbacks.Count > 1 && plan.ActiveFallback != self)
+            {
+                type = MessageType.Warning;
+                return $"指定なしの kieAplMenuTarget (受け皿) がこのアバターに {plan.Fallbacks.Count} 個あります。\n" +
+                       "受け皿として効くのは階層順で最初の " +
+                       $"'{AplMenuTargetPlugin.PathOf(plan.ActiveFallback.transform, root.transform)}' だけで、" +
+                       "これは無視されます。\n" +
+                       "この設置先を使いたい場合は、対象ライブラリをリストで指定してください。";
+            }
+
             var moving = new List<string>();
             var skipped = new List<string>();
-            foreach (var lib in libs)
+            foreach (var lib in plan.Libraries)
             {
+                if (!plan.Assignment.TryGetValue(lib, out var assigned) || assigned != self) continue;
                 var reason = AplMenuTargetPlugin.SkipReason(lib, self.transform, root.transform);
                 if (reason == null) moving.Add(AplMenuTargetPlugin.PathOf(lib, root.transform));
                 else skipped.Add($"{AplMenuTargetPlugin.PathOf(lib, root.transform)} — {reason}");
             }
 
-            var text = "";
+            var text = selection
+                ? "この設置先は選択制です (指定したライブラリだけが来ます)。\n\n"
+                : "";
             if (moving.Count > 0)
                 text += $"ビルドすると、次の AvatarPoseLibrary {moving.Count} 件のメニューがここへ出ます:\n"
                         + string.Join("\n", moving.Select(m => "・" + m));
+            else
+                text += "ここへ出るライブラリはありません。";
             if (skipped.Count > 0)
             {
                 type = MessageType.Warning;
-                if (text.Length > 0) text += "\n\n";
-                text += $"ここへ出ないもの {skipped.Count} 件:\n"
+                text += $"\n\nここへ出ないもの {skipped.Count} 件:\n"
                         + string.Join("\n", skipped.Select(m => "・" + m));
             }
 
-            if (targets.Length > 1)
+            // 指定の不備 (不正参照・重複) はビルド時の警告と同じ文面をそのまま見せる
+            var myWarnings = plan.Warnings
+                .Where(w => w.Contains($"'{AplMenuTargetPlugin.PathOf(self.transform, root.transform)}'"))
+                .ToList();
+            if (myWarnings.Count > 0)
             {
                 type = MessageType.Warning;
-                text += $"\n\nなお kieAplMenuTarget がこのアバターに {targets.Length} 個あります。" +
-                        "効くのはこれ (階層順で最初) だけで、残りは無視されます。";
+                text += "\n\n" + string.Join("\n", myWarnings.Select(w => "⚠ " + w));
             }
+
+            int elsewhere = plan.Libraries.Count(l =>
+                plan.Assignment.TryGetValue(l, out var t) && t != self);
+            if (elsewhere > 0)
+                text += $"\n\n他の設置先へ出るもの: {elsewhere} 件";
+            if (plan.Unplaced.Count > 0)
+                text += $"\n\nどの設置先にも出ないもの (APL の既定位置へ): {plan.Unplaced.Count} 件";
 
             return text;
         }

@@ -48,33 +48,19 @@ namespace Kie.AplMenuTarget
         /// (InternalsVisibleTo: kieAplMenuTargetTests)。
         internal static void ApplyTo(GameObject root)
         {
-            var targets = root.GetComponentsInChildren<AplMenuTarget>(true);
-            if (targets.Length == 0) return;
-            if (targets.Length > 1)
-            {
-                // 黙って 2 個目以降を無視しない。どれが効いたかを必ず言う
-                Debug.LogWarning(
-                    $"[kieAplMenuTarget] kieAplMenuTarget が複数あります ({targets.Length} 個)。" +
-                    $"階層順で最初の '{PathOf(targets[0].transform, root.transform)}' を使い、残りは無視します: " +
-                    string.Join(", ", targets.Skip(1).Select(t => $"'{PathOf(t.transform, root.transform)}'")));
-            }
-            var target = targets[0];
+            if (root.GetComponentsInChildren<AplMenuTarget>(true).Length == 0) return;
 
-            if (!IsMenuContainer(target.gameObject))
-            {
-                Debug.LogWarning(
-                    $"[kieAplMenuTarget] '{PathOf(target.transform, root.transform)}' はメニューの入れ物では" +
-                    "ありません。MA Menu Group か、Children ソースの SubMenu である MA Menu Item へ" +
-                    "付けてください。メニューは移動しません。");
-                return;
-            }
+            var plan = BuildPlan(root);
+            foreach (var w in plan.Warnings) Debug.LogWarning($"[kieAplMenuTarget] {w}");
+            if (plan.Targets.Count == 0) return;
 
-            var libs = FindLibraries(root);
-            if (libs.Count == 0)
+            if (plan.Libraries.Count == 0)
             {
                 Debug.LogWarning("[kieAplMenuTarget] AvatarPoseLibrary が見つかりません。何もしません。");
                 return;
             }
+
+            foreach (var n in plan.Notes) Debug.Log($"[kieAplMenuTarget] {n}");
 
             // APL のプラグイン型が見つからない場合、BeforePlugin の順序保証が空振りしている
             // (APL がプラグインをリネームした等)。移動自体は害が無いので行うが、
@@ -85,9 +71,10 @@ namespace Kie.AplMenuTarget
                     "違う可能性があり、実行順の保証が効いていません。メニューが指定先に出ない" +
                     "場合は kieAplMenuTarget の更新を確認してください。");
 
-            int moved = 0;
-            foreach (var lib in libs)
+            var moved = new Dictionary<AplMenuTarget, int>();
+            foreach (var lib in plan.Libraries)
             {
+                if (!plan.Assignment.TryGetValue(lib, out var target)) continue;
                 var skip = SkipReason(lib, target.transform, root.transform);
                 if (skip != null)
                 {
@@ -95,13 +82,108 @@ namespace Kie.AplMenuTarget
                     continue;
                 }
                 lib.SetParent(target.transform, false);
-                moved++;
+                moved[target] = moved.TryGetValue(target, out var n) ? n + 1 : 1;
             }
 
-            if (moved > 0)
-                Debug.Log($"[kieAplMenuTarget] AvatarPoseLibrary {moved} 件を " +
-                          $"'{PathOf(target.transform, root.transform)}' の下へ移しました");
+            foreach (var t in plan.Targets)
+                if (moved.TryGetValue(t, out var n))
+                    Debug.Log($"[kieAplMenuTarget] AvatarPoseLibrary {n} 件を " +
+                              $"'{PathOf(t.transform, root.transform)}' の下へ移しました");
         }
+
+        /// <summary>
+        /// 割り当て計画。ビルド (ApplyTo) とインスペクタのプレビューが同じ規則を共有する。
+        ///
+        /// 規則 (0.3.0-alpha):
+        /// - `targetLibraries` を指定した設置先は**選択制** — 指定したライブラリだけが来る
+        /// - 指定なしの設置先は**受け皿** — どこにも指定されていないライブラリが全部来る (従来挙動)
+        /// - 受け皿が複数なら階層順で最初だけが効く (従来の複数警告の継承)
+        /// - どこにも指定されず受け皿も無いライブラリは動かさない (APL の既定位置。Notes で知らせる)
+        /// </summary>
+        internal sealed class Plan
+        {
+            public readonly List<AplMenuTarget> Targets = new List<AplMenuTarget>();
+            public readonly List<AplMenuTarget> Fallbacks = new List<AplMenuTarget>();
+            public AplMenuTarget ActiveFallback;
+            public List<Transform> Libraries = new List<Transform>();
+            public readonly Dictionary<Transform, AplMenuTarget> Assignment =
+                new Dictionary<Transform, AplMenuTarget>();
+            public readonly List<Transform> Unplaced = new List<Transform>();
+            public readonly List<string> Warnings = new List<string>();
+            public readonly List<string> Notes = new List<string>();
+        }
+
+        internal static Plan BuildPlan(GameObject root)
+        {
+            var plan = new Plan();
+            foreach (var t in root.GetComponentsInChildren<AplMenuTarget>(true))
+            {
+                if (IsMenuContainer(t.gameObject)) plan.Targets.Add(t);
+                else plan.Warnings.Add(
+                    $"'{PathOf(t.transform, root.transform)}' はメニューの入れ物ではありません。" +
+                    "MA Menu Group か、Children ソースの SubMenu である MA Menu Item へ" +
+                    "付けてください。この設置先は使いません。");
+            }
+            if (plan.Targets.Count == 0) return plan;
+
+            plan.Libraries = FindLibraries(root);
+
+            // 指定 (選択制) の解決。設置先の階層順に先勝ち
+            foreach (var t in plan.Targets)
+            {
+                if (!HasSelection(t)) { plan.Fallbacks.Add(t); continue; }
+                foreach (var go in t.targetLibraries)
+                {
+                    if (go == null) continue;   // リストの穴は編集途中のノイズなので黙って無視
+                    var tr = go.transform;
+                    if (!plan.Libraries.Contains(tr))
+                    {
+                        plan.Warnings.Add(
+                            $"'{PathOf(t.transform, root.transform)}' の指定 '{go.name}' に" +
+                            " AvatarPoseLibrary がありません (コンポーネントが無いか、この" +
+                            "アバターの外)。この指定は無視します。");
+                        continue;
+                    }
+                    if (plan.Assignment.TryGetValue(tr, out var prev))
+                    {
+                        plan.Warnings.Add(
+                            $"'{PathOf(tr, root.transform)}' が複数の設置先から指定されています。" +
+                            $"階層順で最初の '{PathOf(prev.transform, root.transform)}' を使い、" +
+                            $"'{PathOf(t.transform, root.transform)}' 側の指定は無視します。");
+                        continue;
+                    }
+                    plan.Assignment[tr] = t;
+                }
+            }
+
+            // 受け皿 (指定なし) は従来どおり最初の 1 つだけが効く
+            if (plan.Fallbacks.Count > 1)
+                plan.Warnings.Add(
+                    $"指定なしの kieAplMenuTarget (受け皿) が複数あります ({plan.Fallbacks.Count} 個)。" +
+                    $"階層順で最初の '{PathOf(plan.Fallbacks[0].transform, root.transform)}' を使い、" +
+                    "残りは無視します: " +
+                    string.Join(", ", plan.Fallbacks.Skip(1)
+                        .Select(t => $"'{PathOf(t.transform, root.transform)}'")));
+            plan.ActiveFallback = plan.Fallbacks.FirstOrDefault();
+
+            foreach (var lib in plan.Libraries)
+            {
+                if (plan.Assignment.ContainsKey(lib)) continue;
+                if (plan.ActiveFallback != null) plan.Assignment[lib] = plan.ActiveFallback;
+                else plan.Unplaced.Add(lib);
+            }
+            if (plan.Unplaced.Count > 0)
+                plan.Notes.Add(
+                    $"どの設置先にも指定されていない AvatarPoseLibrary が {plan.Unplaced.Count} 件あり、" +
+                    "指定なしの受け皿も無いため、APL の既定位置で展開されます: " +
+                    string.Join(", ", plan.Unplaced.Select(l => $"'{PathOf(l, root.transform)}'")));
+
+            return plan;
+        }
+
+        /// この設置先が選択制 (対象ライブラリを指定している) か
+        internal static bool HasSelection(AplMenuTarget t) =>
+            t.targetLibraries != null && t.targetLibraries.Any(x => x != null);
 
         /// このライブラリを設置先へ移せない理由。移せるなら null。
         /// ビルド時の警告とインスペクタのプレビューで同じ規則を使うためにここへ置く。

@@ -10,6 +10,11 @@ goal: AvatarPoseLibrary のメニューを、コンポーネントを動かさ�
 ## State
 
 complete:
+- C: 0.3.0-alpha (ローカル)。**ライブラリごとの設置先指定** — `AplMenuTarget` へ
+  `targetLibraries` (GameObject リスト) を追加。指定した設置先は選択制、空は受け皿
+  (従来挙動)。受け皿複数は従来どおり最初のみ + 警告。不正参照・重複指定は警告、
+  受け皿の無い未指定ライブラリは動かさず情報ログ。インスペクタのプレビューは
+  BuildPlan (ビルドと同一の計画関数) を共有して追随
 - C: 0.2.2-alpha (ローカル)。エッジケース対応の回 — ルート付き APL / 設置先が APL の
   子孫 / 設置先複数、の 3 件を「壊れず・黙らず」へ。APL プラグイン型の消失検知を追加。
   EditMode テスト 7 件を DevProjectMini へ新設
@@ -17,6 +22,12 @@ complete:
 - C: 設置先が不正なことをインスペクタで知らせる (0.2.0-alpha)
 
 verified:
+- C: 2026-08-23 — evidence: status=PASS; kind=runtime; command=Unity.exe -batchmode
+  -nographics -runTests -testPlatform EditMode (DevProjectMini); scope=0.3.0-alpha
+  (targetLibraries) — 単体 12 (新規 5: 出し分け / 混在 / 受け皿なし / 不正参照 / 重複指定)
+  + 結合 7 (APL 実物 1.2.42。複数警告の文言を新規則へ更新した 1 件を含む) + VRC SDK 同梱 7;
+  counts=**26 / 26 PASS / 0 FAIL**。既存テストの挙動互換は「受け皿複数」文言の
+  意図的変更 1 件を除き無修正で維持
 - C: 2026-08-23 — evidence: status=PASS; kind=runtime; command=Unity.exe -batchmode
   -runTests -testPlatform EditMode (DevProjectMini); environment=Windows 11 /
   Unity 2022.3.22f1 / APL 実物なし (同一 FullName のダミー型);
@@ -37,6 +48,21 @@ not-run:
 - C: none (0.2.2-alpha の実物確認は 2026-08-23 に完了)
 
 ## Decisions
+
+- C: 2026-08-23 (0.3.0-alpha) — **指定は設置先側の GameObject 参照リストで持つ**。
+  理由: APL のアセンブリを参照しない設計でも GameObject 参照なら型非依存 / 全体像が
+  設置先側 (プレビューのある場所) に集まる / 公開契約の追加がフィールド 1 本で済む。
+  却下: ライブラリ側の別コンポーネント (設定が散らばる・購入プレハブへのコンポーネント
+  追加になる・参照の向きが逆でプレビューに載せにくい) / 名前一致の間接指定 (改名で
+  黙って壊れる)
+- C: 2026-08-23 (0.3.0-alpha) — 混在規則: 指定あり = 選択制 / 指定なし = 受け皿
+  (未指定ライブラリを全部受ける・複数なら従来どおり最初のみ + 警告)。
+  **受け皿が無い未指定ライブラリは動かさない** (APL 既定位置・情報ログ)。
+  暗黙にどこかへ寄せるより、明示 (空の設置先を置く) を促す。
+  不正参照 (APL 無し / アバター外) と重複指定は警告して無視 (先勝ち)。
+  null 要素だけは編集途中のノイズなので黙って無視
+- C: 2026-08-23 (0.3.0-alpha) — 後方互換: フィールド未設定 = 空 = 受け皿 = 従来挙動。
+  0.2.x のシリアライズ済みデータはフィールドを持たないため既定値で素通りする
 
 - C: APL 本体へ手を入れない。MA Menu Install Target が効かない経路を埋めるだけにする
 - C: 設置先の既定は MA Menu Group。コンポーネントは設置先と同一オブジェクトへ置く

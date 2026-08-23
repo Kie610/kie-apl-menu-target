@@ -16,8 +16,13 @@ kieAplMenuTarget（`com.kie.kie-apl-menu-target`）のリポジトリ。**この
 利用者はアバター制作者。公開契約は次の 3 つ。
 
 - コンポーネント `AplMenuTarget`（`Runtime/AplMenuTarget.cs`）とそのフィールド名
+  （0.3.0-alpha 時点: `targetLibraries`）
 - 設置先の解決規則。**既定は MA Menu Group**で、コンポーネントは設置先と
-  同一オブジェクトへ置く必要がある（0.2.1-alpha で確定）
+  同一オブジェクトへ置く必要がある（0.2.1-alpha で確定）。
+  **`targetLibraries` を指定した設置先は選択制**（指定したライブラリだけが来る）、
+  **空の設置先は受け皿**（未指定の全ライブラリが来る。受け皿は階層順で最初の 1 つ
+  だけが効く）。受け皿が無い未指定ライブラリは動かさない（0.3.0-alpha で確定。
+  規則の正本は `Editor/AplMenuTargetPlugin.BuildPlan` の doc コメント）
 - パッケージ ID `com.kie.kie-apl-menu-target`
 
 ## Dependencies and prior art
