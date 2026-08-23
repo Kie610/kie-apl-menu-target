@@ -64,7 +64,9 @@ APL には元から位置指定の経路がある — `Avatar Pose Library` コ�
 
 - Unity 2022.3
 - VRChat Avatars SDK 3.7 以降 / NDMF 1.14 以降 / Modular Avatar 1.10 以降
-- AvatarPoseLibrary（HhotateA）— 無い場合は何もしない
+- AvatarPoseLibrary（HhotateA）— 無い場合は何もしない。**動作確認済みは 1.2.42**。
+  APL は VPM 依存に入れていない（無くてもインストールでき、その場合は何もしない）ため、
+  版の整合はここに書くだけで強制していない
 
 ## ライセンス
 
