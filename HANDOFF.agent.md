@@ -1,7 +1,7 @@
 # Agent handoff v1
 
 updated: 2026-08-23
-repo: D:/GitHub_WorkSpace/VRC/Packages/com.kie.kie-apl-menu-target (origin = github.com/Kie610/kie-apl-menu-target)
+repo: D:/GitHub_WorkSpace/VRC/kie-packages/com.kie.kie-apl-menu-target (origin = github.com/Kie610/kie-apl-menu-target)
 work_branch: main
 upstream: origin/main (同期済み・**1.0.0 をリリース済み**・VPM listing へ配信済み)
 base: main@b8406bb
@@ -17,25 +17,25 @@ complete:
   BuildPlan (ビルドと同一の計画関数) を共有して追随
 - C: 0.2.2-alpha (ローカル)。エッジケース対応の回 — ルート付き APL / 設置先が APL の
   子孫 / 設置先複数、の 3 件を「壊れず・黙らず」へ。APL プラグイン型の消失検知を追加。
-  EditMode テスト 7 件を DevProjectMini へ新設
+  EditMode テスト 7 件を avatar-dev-mini へ新設
 - C: 0.2.1-alpha 公開済み。既定の設置先を MA Menu Group にし、同一オブジェクト必須を明記した回
 - C: 設置先が不正なことをインスペクタで知らせる (0.2.0-alpha)
 
 verified:
 - C: 2026-08-23 — evidence: status=PASS; kind=runtime; command=Unity.exe -batchmode
-  -nographics -runTests -testPlatform EditMode (DevProjectMini); scope=0.3.0-alpha
+  -nographics -runTests -testPlatform EditMode (avatar-dev-mini); scope=0.3.0-alpha
   (targetLibraries) — 単体 12 (新規 5: 出し分け / 混在 / 受け皿なし / 不正参照 / 重複指定)
   + 結合 7 (APL 実物 1.2.42。複数警告の文言を新規則へ更新した 1 件を含む) + VRC SDK 同梱 7;
   counts=**26 / 26 PASS / 0 FAIL**。既存テストの挙動互換は「受け皿複数」文言の
   意図的変更 1 件を除き無修正で維持
 - C: 2026-08-23 — evidence: status=PASS; kind=runtime; command=Unity.exe -batchmode
-  -runTests -testPlatform EditMode (DevProjectMini); environment=Windows 11 /
+  -runTests -testPlatform EditMode (avatar-dev-mini); environment=Windows 11 /
   Unity 2022.3.22f1 / APL 実物なし (同一 FullName のダミー型);
   scope=ApplyTo の分岐 7 件 (正常系 1 / バグ再現 3 / 回帰 3);
   counts=**修正前: 合格 4 / 不合格 3 (バグ 3 件が想定どおり落ちる) → 修正後: 合格 7 / 不合格 0**
   (ラン全体は VRC SDK 同梱テスト 7 件込みで 14/0)
 - C: 2026-08-23 — evidence: status=PASS; kind=runtime; command=Unity.exe -batchmode
-  -runTests -testPlatform EditMode (DevProjectMini); environment=Windows 11 /
+  -runTests -testPlatform EditMode (avatar-dev-mini); environment=Windows 11 /
   Unity 2022.3.22f1 / **APL 実物 1.2.42**;
   scope=NDMF のビルドを通した結合 2 件 (正常系 = 生成メニューが設置先 SubMenu 配下へ出る /
   対照 = kieAplMenuTarget 無しでは出ず APL 既定のルート直下へ出る);
@@ -86,8 +86,8 @@ not-run:
 
 - C: `Editor/AplMenuTargetPlugin.cs` — 設置先の差し替え (テスト用入口 ApplyTo)
 - C: `Runtime/AplMenuTarget.cs` — 利用者が置くコンポーネント
-- C: `../../DevProjectMini/Assets/Tests/Editor/` — 単体テスト (ダミー型・別リポジトリ)
-- C: `../../DevProjectMini/Assets/Tests/Integration/Editor/` — APL 実物を通す結合テスト
-  (別リポジトリ。APL は DevProject/Packages の実体を file: 共有)
-- C: `../../DevProject` — 実アバター・実機が要る検証用。**headless では回さない**
-  (`jp.lilxyzw.editortoolbox` がログを暴走させる。詳細は DevProjectMini/AGENTS.md)
+- C: `../../avatar-dev-mini/Assets/Tests/Editor/` — 単体テスト (ダミー型・別リポジトリ)
+- C: `../../avatar-dev-mini/Assets/Tests/Integration/Editor/` — APL 実物を通す結合テスト
+  (別リポジトリ。APL は avatar-dev/Packages の実体を file: 共有)
+- C: `../../avatar-dev` — 実アバター・実機が要る検証用。**headless では回さない**
+  (`jp.lilxyzw.editortoolbox` がログを暴走させる。詳細は avatar-dev-mini/AGENTS.md)

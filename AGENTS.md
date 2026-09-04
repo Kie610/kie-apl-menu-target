@@ -8,7 +8,7 @@ kieAplMenuTarget（`com.kie.kie-apl-menu-target`）のリポジトリ。**この
 ユーザーの明示指示、この文書、既存コード、の順に優先する。
 ワークスペース全体の振り分け規則は `../../AGENTS.md` にある。
 
-このリポジトリは実装だけを持つ。**Unity 上での検証は `../../DevProject` で行う**
+このリポジトリは実装だけを持つ。**Unity 上での検証は `../../avatar-dev` で行う**
 （`file:` 参照で読まれている）。
 
 ## Project contract
@@ -48,21 +48,21 @@ APL のソースと突き合わせてから使う**（すべて `Editor/AplMenuT
 | `IsMenuContainer` の判定条件 | `DataConvertPlugin.IsItemRoot` | こちらは入れ物と認めたが APL が認めない＝移動したのに既定位置へ出る |
 | 「親の中へ展開する」挙動そのもの | `DataConvertPlugin.BuildRuntimeMenu`（Installer をルートへ移す処理を含む） | 機能全体が無効化される |
 
-点検後は動作確認（実機 or DevProject）を 1 回通し、`HANDOFF.agent.md` の verified を更新する。
+点検後は動作確認（実機 or avatar-dev）を 1 回通し、`HANDOFF.agent.md` の verified を更新する。
 
 ## Tests
 
-EditMode の単体テストは `../../DevProjectMini/Assets/Tests/Editor/`（別リポジトリ）にある。
+EditMode の単体テストは `../../avatar-dev-mini/Assets/Tests/Editor/`（別リポジトリ）にある。
 APL 実物は使わず、同じ FullName のダミー型で `ApplyTo` の分岐を検証する。
-実物との結合確認は実機（または DevProject）で行う。
+実物との結合確認は実機（または avatar-dev）で行う。
 
 ## Change scope
 
 - 1 つの変更で触るのは 1 つの関心事に限る
 - `CHANGELOG.md` は版ごとに書く
-- **`Editor/` か `Runtime/` を触ったら、コミット前に `../../DevProjectMini` で
+- **`Editor/` か `Runtime/` を触ったら、コミット前に `../../avatar-dev-mini` で
   EditMode テストを回す**（CI は無い。Unity のライセンスが要るため手動運用）。
-  コマンドは `DevProjectMini/AGENTS.md` の Commands にある
+  コマンドは `avatar-dev-mini/AGENTS.md` の Commands にある
 
 ## Safety and truth
 
@@ -73,7 +73,7 @@ APL 実物は使わず、同じ FullName のダミー型で `ApplyTo` の分岐�
 
 ## Commands
 
-Unity の検証は `../../DevProject` を開いて行う。APL の実物が要る検証は、購入アセットの
+Unity の検証は `../../avatar-dev` を開いて行う。APL の実物が要る検証は、購入アセットの
 入ったプロジェクトでしか確かめられない。その場合は対象と手順を報告に書く。
 
 ## Release
