@@ -3,7 +3,7 @@
 updated: 2026-08-23
 repo: D:/GitHub_WorkSpace/VRC/kie-packages/com.kie.kie-apl-menu-target (origin = github.com/Kie610/kie-apl-menu-target)
 work_branch: main
-upstream: origin/main (同期済み・**1.0.0 をリリース済み**・VPM listing へ配信済み)
+upstream: origin/main (**1.0.0 をリリース済み**・VPM listing へ配信済み・未 push 1 件あり)
 base: main@b8406bb
 goal: AvatarPoseLibrary のメニューを、コンポーネントを動かさずに好きな場所へ設置する
 
@@ -41,7 +41,7 @@ verified:
   対照 = kieAplMenuTarget 無しでは出ず APL 既定のルート直下へ出る);
   counts=**ラン全体 16/0** (結合 2 + 単体 7 + VRC SDK 同梱 7)。
   ログで `[kieAplMenuTarget] ... 'Menu' の下へ移しました` → `AvatarPose: Data Converting...`
-  の順序を確認 (BeforePlugin が実物相手に効いている)
+  の順序を確認 (BeforePlugin として、APL 本体の変換より前に実物へ介入できている)
 - C: 2026-08-19 — evidence: status=PASS; kind=runtime; scope=本番プロジェクトでの設置確認; counts=1 (設置先 = MA Menu Group)
 
 not-run:
@@ -67,7 +67,7 @@ not-run:
 - C: APL 本体へ手を入れない。MA Menu Install Target が効かない経路を埋めるだけにする
 - C: 設置先の既定は MA Menu Group。コンポーネントは設置先と同一オブジェクトへ置く
 - C: 2026-08-23 — 設置先が複数のときは階層順で最初の 1 つ + 警告 (エラーで止めない。
-  ビルドを落とすほどの誤りではなく、どれが効いたかが分かれば直せる)
+  どの設置先が採用されたかがログに出れば、ユーザーが自分で直せる)
 - C: 2026-08-23 — 動かせないライブラリ (ルート付き / 循環) はスキップ + 警告で、
   残りは動かす (全滅させない)
 - C: 2026-08-23 — APL 更新時の追従点検 4 点を `AGENTS.md` に明文化。プラグイン型の
@@ -88,6 +88,6 @@ not-run:
 - C: `Runtime/AplMenuTarget.cs` — 利用者が置くコンポーネント
 - C: `../../avatar-dev-mini/Assets/Tests/Editor/` — 単体テスト (ダミー型・別リポジトリ)
 - C: `../../avatar-dev-mini/Assets/Tests/Integration/Editor/` — APL 実物を通す結合テスト
-  (別リポジトリ。APL は avatar-dev/Packages の実体を file: 共有)
+  (別リポジトリ。APL は avatar-packages/Packages の実体を file: 共有)
 - C: `../../avatar-dev` — 実アバター・実機が要る検証用。**headless では回さない**
   (`jp.lilxyzw.editortoolbox` がログを暴走させる。詳細は avatar-dev-mini/AGENTS.md)
