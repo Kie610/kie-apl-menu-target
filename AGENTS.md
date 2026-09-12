@@ -15,6 +15,9 @@ kieAplMenuTarget（`com.kie.kie-apl-menu-target`）のリポジトリ。**この
 
 利用者はアバター制作者。公開契約は次の 3 つ。
 
+- 公開レベル: 第三者へ配布する公開製品。
+- 内部実装: `Editor/` と `Runtime/` の実装詳細、テスト用入口、ログ文言の内部構造。
+
 - コンポーネント `AplMenuTarget`（`Runtime/AplMenuTarget.cs`）とそのフィールド名
   （0.3.0-alpha 時点: `targetLibraries`）
 - 設置先の解決規則。**既定は MA Menu Group**で、コンポーネントは設置先と
@@ -85,3 +88,14 @@ Unity の検証は `../../avatar-dev` を開いて行う。APL の実物が要�
 ## Handoff maintenance
 
 現在の状態は `HANDOFF.agent.md` が正本。作業メモをワークスペース直下へ置かない。
+
+### 管理資料の役割と更新責任
+
+- `AGENTS.md`: リポジトリの恒久的な規約、公開契約、参照条件、検証条件を記録する。
+  規約・契約・参照条件が変わった担当者が更新し、200 行・16,384 UTF-8 bytes 以下を保つ。
+- `HANDOFF.agent.md`: 現在の状態、判断、実行済みの証拠、未実行、次の作業を
+  handoff v1 schema で記録する。作業を終える担当者が live state と実行結果を更新する。
+- `docs/`: 詳細手順、根拠、旧状態の履歴を置く。現行の状態や規約と重複させず、必要な担当者が更新する。場面別手順は `docs/agent-appendix.md` を該当作業時だけ読む。`docs/handoff-history.md` は旧状態と移行履歴の正本。
+- `CLAUDE.md`: `@AGENTS.md` から始まる Claude bridge として維持する。
+
+手順パッケージ: `ai-project-management 0.5.0`（`WORKSPACE-ADOPT-PROMPT.md` 経由、2026-09-13）。
