@@ -95,7 +95,7 @@ Unity の検証は `../../avatar-dev` を開いて行う。APL の実物が要�
   規約・契約・参照条件が変わった担当者が更新し、200 行・16,384 UTF-8 bytes 以下を保つ。
 - `HANDOFF.agent.md`: 現在の状態、判断、実行済みの証拠、未実行、次の作業を
   handoff v1 schema で記録する。作業を終える担当者が live state と実行結果を更新する。
-- `docs/`: 詳細手順、根拠、旧状態の履歴を置く。現行の状態や規約と重複させず、必要な担当者が更新する。場面別手順は `docs/agent-appendix.md` を該当作業時だけ読む。`docs/handoff-history.md` は旧状態と移行履歴の正本。
+- `docs/`: 詳細手順、根拠、旧状態の履歴を置く。現行の状態や規約と重複させず、必要な担当者が更新する。場面別手順は `docs/agent-appendix.md` を該当作業時だけ読む。Obsidian Vault の `記録/kieAplMenuTarget/引き継ぎ履歴/`（`obsidian_semantic_search` か `obsidian_search_notes` の `folder` で引く）は旧状態と移行履歴の正本。
 - `CLAUDE.md`: `@AGENTS.md` から始まる Claude bridge として維持する。
 
 手順パッケージ: `ai-project-management 0.5.0`（`WORKSPACE-ADOPT-PROMPT.md` 経由、2026-09-13）。

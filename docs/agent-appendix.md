@@ -4,7 +4,7 @@
 
 - 規約・公開契約・参照条件は AGENTS.md を更新する。
 - 現在の状態・判断・検証・未解決事項は HANDOFF.agent.md を更新する。
-- 詳細手順と旧状態は docs/ を更新する。原文を置換する場合は docs/handoff-history.md に保存し、procedure を追記する。
+- 詳細手順と旧状態は docs/ を更新する。原文を置換する場合は Obsidian Vault の `記録/kieAplMenuTarget/引き継ぎ履歴/` に保存し、procedure を追記する。
 - 共有状態は親セッションへ変更パス、証拠、未実行、未解決を返し、親の検品後に統合する。
 
 ## 検品
