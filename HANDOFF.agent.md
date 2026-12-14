@@ -10,12 +10,14 @@ goal: AvatarPoseLibrary のメニューを、コンポーネントを動かさ�
 ## State
 
 complete:
+- C: 2026-12-141.0.1 で、MA に辿られない入れ物（Menu Group の targetObject / Menu Item の menuSource_otherObjectChildren による転送先あり、有効な Menu Installer までつながらない、EditorOnly の中）の設置先は警告して使わないようにした。APL は生成メニューを Installer なしで入れ物の子に置く（DataConvertPlugin.BuildRuntimeMenu 177-190 行、APL 1.2.44）ため、従来はこれらの設置先でメニューが警告なしに消えていた。kieKoiMenuTarget の独立レビューで同じ判定の穴として見つかった
 - C: 0.3.0-alpha（ローカル）。`AplMenuTarget` の `targetLibraries` によるライブラリごとの設置先指定を実装済み。指定した設置先は選択制、空は受け皿（従来挙動）。受け皿が複数なら従来どおり最初のみ + 警告。不正な参照・重複指定は警告、受け皿の無い未指定ライブラリは動かさず情報ログを出す。インスペクタのプレビューは BuildPlan（ビルドと同じ計画関数）を共有して追従する
 - C: 0.2.2-alpha（ローカル）。ルート付き APL / 設置先が APL の子孫 / 設置先が複数の 3 件を「壊れず・黙らず」へ。APL プラグイン型の消失検知を追加。EditMode テスト 7 件を avatar-dev-mini へ新設
 - C: 0.2.1-alpha 公開済み。既定の設置先を MA Menu Group とし、同一オブジェクトが必須であることを明記した
 - C: 設置先が不正であることをインスペクタで知らせる（0.2.0-alpha で追加）
 
 verified:
+- C: 2026-12-14 — evidence: status=PASS; kind=unit; command=Unity.exe -batchmode -projectPath avatar-dev-mini -runTests -testPlatform EditMode; environment=Unity 2022.3.22f1 / MA 1.19.5 / NDMF 1.15.3 / APL 1.2.44; scope=avatar-dev-mini の EditMode 全件（新ケース「回帰_辿られない入れ物は警告して動かさない」3 件を含む）; counts=passed=66, failed=0, skipped=0, not-run=0。対照: 追加判定を外すと新 3 件だけが失敗（passed=63, failed=3）
 - C: 2026-09-13 — evidence: status=PASS; kind=compile; command=python C:/Users/Kie/.codex/skills/agent-handoff/scripts/validate_handoff.py --root D:/GitHub_WorkSpace/VRC/kie-packages/com.kie.kie-apl-menu-target; environment=Windows PowerShell / Python; scope=handoff v1 schema と AGENTS.md / CLAUDE.md の companion validation; counts=passed=1, failed=0, skipped=0, not-run=0
 
 not-run:
@@ -40,6 +42,7 @@ not-run:
 - C: 2026-08-23 — APL 更新時の追従点検 4 点を `AGENTS.md` に明文化した。プラグイン型の消失は実装が警告する
 
 ## Next
+
 
 - 1.0.0 は 2026-08-23 にリリース済み（main@77790f0）。Actions の `Build Release` と vpm-listing の `Build Repo Listing` まで実行し、https://kie610.github.io/vpm-listing/index.json に 1.0.0 が載っていることを確認。正式版（prerelease ではない）なので、既定の設定の利用者にも見える。1.0.0-beta の内容から差分は無い（版番号と CHANGELOG のみ） blocked-by: none
 - APL 側で更新があったときは、AGENTS.md の「APL 更新時の追従点検」を通す blocked-by: none

@@ -118,11 +118,16 @@ namespace Kie.AplMenuTarget
             var plan = new Plan();
             foreach (var t in root.GetComponentsInChildren<AplMenuTarget>(true))
             {
-                if (IsMenuContainer(t.gameObject)) plan.Targets.Add(t);
-                else plan.Warnings.Add(
-                    $"'{PathOf(t.transform, root.transform)}' はメニューの入れ物ではありません。" +
-                    "MA Menu Group か、Children ソースの SubMenu である MA Menu Item へ" +
-                    "付けてください。この設置先は使いません。");
+                if (!IsMenuContainer(t.gameObject))
+                    plan.Warnings.Add(
+                        $"'{PathOf(t.transform, root.transform)}' はメニューの入れ物ではありません。" +
+                        "MA Menu Group か、Children ソースの SubMenu である MA Menu Item へ" +
+                        "付けてください。この設置先は使いません。");
+                // APL は生成メニューを Installer なしで入れ物の子に置くので、MA に辿られない入れ物ではメニューが消える
+                else if (UnreachableReason(t.transform, root.transform) is string why)
+                    plan.Warnings.Add($"'{PathOf(t.transform, root.transform)}' は{why}" +
+                                      "APL のメニューが消えるため、この設置先は使いません。");
+                else plan.Targets.Add(t);
             }
             if (plan.Targets.Count == 0) return plan;
 
@@ -215,6 +220,37 @@ namespace Kie.AplMenuTarget
                     catch { return System.Type.EmptyTypes; }
                 })
                 .Any(t => t.FullName == AplPlugin);
+        }
+
+        /// 入れ物が MA のメニュー走査で辿られない理由。辿られるなら null。
+        internal static string UnreachableReason(Transform container, Transform root)
+        {
+            for (var x = container; x != null && x != root; x = x.parent)
+                if (x.CompareTag("EditorOnly"))
+                    return "EditorOnly の中にあり、ビルド時に消えます。";
+            if (Redirected(container.gameObject))
+                return "転送先 (別のオブジェクトの子を並べる設定) があり、自分の子はメニューに使われません。";
+            // shortcut: 他の Install Target 経由でつながる入れ物は見ない (使わないと判定され、APL の既定位置に出るだけ)
+            for (var t = container; t != null; t = t.parent)
+            {
+                var installer = t.GetComponent<ModularAvatarMenuInstaller>();
+                if (installer != null && installer.enabled) return null;
+                var parent = t.parent;
+                if (parent == null || !IsMenuContainer(parent.gameObject) || Redirected(parent.gameObject)) break;
+            }
+            return "メニューにつながっていません (有効な MA Menu Installer まで入れ物がつながっていない)。";
+        }
+
+        /// 自分の子ではなく、別のオブジェクトの子を並べる入れ物か。
+        /// Menu Item の転送先は MA の版によって無いので、プロパティ名で読む。
+        internal static bool Redirected(GameObject go)
+        {
+            var group = go.GetComponent<ModularAvatarMenuGroup>();
+            if (group != null) return group.targetObject != null && group.targetObject != go;
+            var item = go.GetComponent<ModularAvatarMenuItem>();
+            if (item == null) return false;
+            var other = new UnityEditor.SerializedObject(item).FindProperty("menuSource_otherObjectChildren")?.objectReferenceValue;
+            return other != null && other != go;
         }
 
         /// APL が親を見て判定する条件と同じもの (DataConvertPlugin.IsItemRoot)。
